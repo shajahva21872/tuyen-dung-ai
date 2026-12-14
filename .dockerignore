@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+.env
+.env.*
+.data
+tests
+test-results
+playwright-report
+scratch
+library-files
+shared
+
+.cache

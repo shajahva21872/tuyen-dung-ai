@@ -1,0 +1,50 @@
+{
+  "name": "tuyen-dung-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "pnpm install --frozen-lockfile && pnpm migrate && pnpm seed",
+    "dev": "vite --host 0.0.0.0",
+    "dev:api": "node --env-file-if-exists=.env --import tsx --watch apps/api/server.ts",
+    "build": "tsc --noEmit && vite build && tsup apps/api/server.ts apps/api/worker-entry.ts apps/api/maintenance.ts --format esm --out-dir dist/api",
+    "start": "node --env-file-if-exists=.env dist/api/server.js",
+    "worker": "node --env-file-if-exists=.env dist/api/worker-entry.js",
+    "migrate": "node --env-file-if-exists=.env --import tsx apps/api/maintenance.ts migrate",
+    "seed": "node --env-file-if-exists=.env --import tsx apps/api/maintenance.ts seed",
+    "create-owner": "node --env-file-if-exists=.env --import tsx apps/api/maintenance.ts create-owner",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "retention": "node --env-file-if-exists=.env --import tsx apps/api/maintenance.ts retention"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.3",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/static": "^9.1.0",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "bullmq": "^6.7.14",
+    "fastify": "^5.12.9",
+    "ioredis": "^6.1.1",
+    "lucide-react": "^0.577.0",
+    "pg": "^8.20.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.4",
+    "tsup": "^8.5.1",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  }
+}

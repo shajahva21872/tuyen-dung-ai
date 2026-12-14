@@ -1,0 +1,40 @@
+name: tuyen-dung-ai
+x-app: &app
+  build: .
+  environment:
+    NODE_ENV: test
+    DEMO_MODE: "true"
+    DATABASE_URL: postgresql://recruit:local_demo_only@database:5432/recruit
+    REDIS_URL: redis://queue:6379/0
+    INLINE_WORKER: "false"
+    FACEBOOK_LIVE_ENABLED: "false"
+    OPENAI_ENABLED: "false"
+  depends_on:
+    database:
+      condition: service_healthy
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: recruit
+      POSTGRES_PASSWORD: local_demo_only
+      POSTGRES_DB: recruit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recruit -d recruit"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  queue:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-3000}:3000"
+  worker:
+    <<: *app
+    command: ["node", "dist/api/worker-entry.js"]
+volumes:
+  pgdata:
